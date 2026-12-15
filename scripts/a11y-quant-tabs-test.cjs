@@ -6,25 +6,13 @@ const fs = require("node:fs"),
   os = require("node:os");
 const { test, before, after } = require("node:test");
 const assert = require("node:assert/strict");
-let pw;
-try {
-  pw = require("playwright");
-} catch {
-  for (const d of fs.readdirSync(path.join(os.homedir(), ".npm", "_npx"))) {
-    try {
-      pw = require(path.join(os.homedir(), ".npm", "_npx", d, "node_modules", "playwright"));
-      break;
-    } catch {
-      /* next */
-    }
-  }
-}
+const pw = require("./e2e/browser.cjs").playwright();
 
 let browser, map, city;
 
 before(async () => {
   browser = await pw.chromium.launch({
-    executablePath: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    executablePath: require("./e2e/browser.cjs").chromePath(),
     headless: true,
     args: ["--enable-webgl", "--ignore-gpu-blocklist"],
   });
