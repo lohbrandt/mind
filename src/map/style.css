@@ -253,7 +253,8 @@ body.offline #map { opacity:.55; }
 #rotor::before, #rotor::after { content:''; position:absolute; left:50%; width:3px; height:3px; margin-left:-1.5px; border-radius:50%; background:#c8c8c2; pointer-events:none; }
 #rotor::before { top:0; } #rotor::after { bottom:0; }
 #rot-slider { -webkit-appearance:none; appearance:none; writing-mode:vertical-lr; flex:1; width:34px; margin:0; background:transparent; cursor:ns-resize; }
-#rot-slider:focus { outline:none; }
+#rot-slider:focus:not(:focus-visible) { outline:none; }
+#rot-slider:focus-visible { outline:2px solid #1d6fd8; outline-offset:-2px; border-radius:6px; }
 #rot-slider::-webkit-slider-runnable-track { background:transparent; }
 #rot-slider::-webkit-slider-thumb { -webkit-appearance:none; appearance:none; width:22px; height:16px; background:linear-gradient(transparent 7px, #9a9a94 7px, #9a9a94 9px, transparent 9px); }
 #rotor:hover #rot-slider::-webkit-slider-thumb, #rot-slider:active::-webkit-slider-thumb { background:linear-gradient(transparent 7px, #111 7px, #111 9px, transparent 9px); }
