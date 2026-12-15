@@ -1026,7 +1026,7 @@ function installNetworkManager(){
 }
 function installConnectionTools(){
  const panel=document.createElement('section');panel.id='connection-tools';panel.hidden=true;
- panel.innerHTML='<div class="ct-head"><b>Connections</b><button type="button" id="ct-toggle">'+tr('Text erfassen','Capture text')+'</button></div><input id="ct-search" placeholder="'+tr('Person oder Thema suchen …','Search person or topic …')+'"><div id="ct-results"></div><div id="ct-form" hidden><textarea id="ct-text" rows="4" placeholder="'+tr('Neue Beobachtung, z. B. Lukas kennt Friedrich und war in Panama','New observation, e.g. Lukas knows Friedrich and was in Panama')+'"></textarea><button id="ct-ai">'+tr('Lokal mit KI analysieren','Analyse locally with AI')+'</button><button id="ct-analyze">'+tr('Wortcluster','Word clusters')+'</button><small id="ct-ai-status"></small><select id="ct-person"></select><input id="ct-new" placeholder="'+tr('Oder neue Person (Name)','Or new person (name)')+'"><textarea id="ct-labels" rows="2" placeholder="'+tr('Themen, durch Komma getrennt','Topics, separated by commas')+'"></textarea><select id="ct-other"></select><select id="ct-relation"><option value="KENNT">'+tr('kennt','knows')+'</option><option value="VATER_VON">'+tr('Vater von','father of')+'</option></select><button id="ct-save">'+tr('Geprüfte Angaben speichern','Save checked details')+'</button><small>'+tr('KI- und Wortcluster-Vorschläge bitte prüfen. Gespeichert wird erst nach Bestätigung.','Please check AI and word-cluster suggestions. Nothing is saved until you confirm.')+'</small></div>';
+ panel.innerHTML='<div class="ct-head"><b>Connections</b><button type="button" id="ct-toggle">'+tr('Text erfassen','Capture text')+'</button></div><input id="ct-search" aria-label="'+tr('Person oder Thema suchen','Search person or topic')+'" placeholder="'+tr('Person oder Thema suchen …','Search person or topic …')+'"><div id="ct-results"></div><div id="ct-form" hidden><textarea id="ct-text" rows="4" aria-label="'+tr('Neue Beobachtung','New observation')+'" placeholder="'+tr('Neue Beobachtung, z. B. Lukas kennt Friedrich und war in Panama','New observation, e.g. Lukas knows Friedrich and was in Panama')+'"></textarea><button id="ct-ai">'+tr('Lokal mit KI analysieren','Analyse locally with AI')+'</button><button id="ct-analyze">'+tr('Wortcluster','Word clusters')+'</button><small id="ct-ai-status"></small><select id="ct-person" aria-label="'+tr('Person','Person')+'"></select><input id="ct-new" aria-label="'+tr('Neue Person (Name)','New person (name)')+'" placeholder="'+tr('Oder neue Person (Name)','Or new person (name)')+'"><textarea id="ct-labels" rows="2" aria-label="'+tr('Themen','Topics')+'" placeholder="'+tr('Themen, durch Komma getrennt','Topics, separated by commas')+'"></textarea><select id="ct-other" aria-label="'+tr('Beziehung zu','Related to')+'"></select><select id="ct-relation" aria-label="'+tr('Art der Beziehung','Kind of relationship')+'"><option value="KENNT">'+tr('kennt','knows')+'</option><option value="VATER_VON">'+tr('Vater von','father of')+'</option></select><button id="ct-save">'+tr('Geprüfte Angaben speichern','Save checked details')+'</button><small>'+tr('KI- und Wortcluster-Vorschläge bitte prüfen. Gespeichert wird erst nach Bestätigung.','Please check AI and word-cluster suggestions. Nothing is saved until you confirm.')+'</small></div>';
  document.body.appendChild(panel);
  const legend=document.createElement('div');legend.className='proximity-legend';legend.innerHTML=proximityNames().slice(1).map((name,i)=>(i===3?'<span><i class="proximity-key key-indirect">2+</i>'+tr('Indirekte Kontakte · Skill-Farbe','Indirect contacts · skill colour')+'</span>':'')+'<span><i class="proximity-key key-'+(i+1)+'">'+(i+1)+'</i>'+name+'</span>').join('');panel.appendChild(legend);
  const get=(id:string)=>panel.querySelector('#'+id)!;
@@ -2440,7 +2440,9 @@ function applyLang() {
   setLang(s.lang);
   setOwner(nodeById(s, root(s))?.title);
   document.documentElement.lang = getLang();
-  const rb = document.getElementById('rules-btn');
+  $('map').setAttribute('aria-label', tr('Mind-Karte', 'Mind map'));
+  $('rot-slider').setAttribute('aria-label', tr('Karte drehen', 'Rotate map'));
+  const rb =document.getElementById('rules-btn');
   if (rb) { rb.textContent = tr('Regeln', 'Rules'); rb.title = tr('Aktualisieren-Prompt und Arbeitsanweisungen aller Bots', 'Update prompt and work instructions of all bots'); }
   const d3 = document.querySelector('#hud a[href="/3d.html"]') as HTMLElement | null;
   if (d3) d3.title = tr('Bisherige 3D-Ansicht mit allen Details', 'Previous 3D view with all details');
@@ -3669,7 +3671,10 @@ function updateDial() {
 {
   const sl = $('rot-slider') as HTMLInputElement;
   sl.addEventListener('input', () => setRotation((Number(sl.value) * Math.PI) / 180));
-  sl.addEventListener('change', () => sl.blur());
+  // Blur only after a pointer drag; with the keyboard the focus must stay on the slider (WCAG 2.4.3).
+  let byPointer = false;
+  sl.addEventListener('pointerdown', () => { byPointer = true; });
+  sl.addEventListener('change', () => { if (byPointer) sl.blur(); byPointer = false; });
   sl.addEventListener('dblclick', () => { setRotation(0); sl.value = '0'; });
   $('rotor').addEventListener('wheel', (ev) => { ev.preventDefault(); ev.stopPropagation(); setRotation((connectionsView()?connectionRot:rot) + ev.deltaY * 0.003); }, { passive: false });
 }
