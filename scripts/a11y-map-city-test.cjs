@@ -157,7 +157,15 @@ test("city: dock is a named navigation and toggle buttons expose their state", a
     assert.equal(v, String(on), `speed ${s}× aria-pressed must follow the active state`);
 });
 
+// The built page folds some controls into the HUD "More" menu: open it by keyboard when the control is not visible.
+async function reveal(sel) {
+  if (await city.locator(sel).isVisible()) return;
+  await city.focus("#hudMore");
+  await city.keyboard.press("Enter");
+}
+
 test("city: speed buttons update aria-pressed after a click", async () => {
+  await reveal('[data-speed="4"]');
   await city.focus('[data-speed="4"]');
   await city.keyboard.press("Enter");
   const r = await city.evaluate(() =>
@@ -168,6 +176,7 @@ test("city: speed buttons update aria-pressed after a click", async () => {
     ["4", "true"],
     ["16", "false"],
   ]);
+  await reveal('[data-speed="1"]');
   await city.focus('[data-speed="1"]');
   await city.keyboard.press("Enter");
 });
@@ -177,9 +186,12 @@ test("city: labels toggle flips aria-pressed with the keyboard", async () => {
     city.waitForFunction((x) => document.getElementById("labelsToggle").getAttribute("aria-pressed") === x, v, {
       timeout: 2000,
     });
+  await reveal("#labelsToggle");
   await city.focus("#labelsToggle");
   await city.keyboard.press("Enter");
   await pressed("false");
+  await reveal("#labelsToggle");
+  await city.focus("#labelsToggle");
   await city.keyboard.press("Enter");
   await pressed("true");
 });
